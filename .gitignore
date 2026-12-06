@@ -4,3 +4,4 @@ android/keystore.properties
 *.keystore
 android/app/build/
 android/.gradle/
+*.apk
