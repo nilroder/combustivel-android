@@ -2,32 +2,39 @@
 'use strict';
 const KEY='cc_fills_v1';
 function createStore(adapter){
-  let fills=[];
-  async function load(){
-    let raw=null;
-    try{raw=await adapter.get(KEY);}catch(e){fills=[];return fills;}
-    if(raw==null){fills=[];return fills;}
-    try{
-      const v=JSON.parse(raw);
-      if(!Array.isArray(v))throw new Error('not array');
-      fills=v;
-    }catch(e){
-      try{await adapter.set(KEY+'_corrupt',raw);}catch(e2){}
-      fills=[];
-    }
-    return fills;
+  let fills=[],loaded=false,queue=Promise.resolve();
+  function enqueue(fn){
+    const p=queue.then(fn);
+    queue=p.catch(()=>{});
+    return p;
   }
-  async function persist(list){
+  function load(){return enqueue(async()=>{
+    const raw=await adapter.get(KEY); // read error: reject, stay unloaded
+    if(raw==null){fills=[];loaded=true;return fills;}
+    let v=null;
+    try{v=JSON.parse(raw);if(!Array.isArray(v))v=null;}catch(e){v=null;}
+    if(v===null){
+      let bk=KEY+'_corrupt';
+      if(await adapter.get(bk)!=null)bk=bk+'_'+Date.now();
+      await adapter.set(bk,raw); // failure rejects: stay unloaded
+      fills=[];loaded=true;return fills;
+    }
+    fills=v;loaded=true;return fills;
+  });}
+  function persist(build){return enqueue(async()=>{
+    if(!loaded)return false;
+    const list=build(fills);
     try{await adapter.set(KEY,JSON.stringify(list));}catch(e){return false;}
     fills=list;return true;
-  }
+  });}
   function save(fill){
-    const i=fills.findIndex(f=>f.id===fill.id);
-    const list=fills.slice();
-    if(i>=0)list[i]=fill;else list.push(fill);
-    return persist(list);
+    return persist(cur=>{
+      const list=cur.slice(),i=list.findIndex(f=>f.id===fill.id);
+      if(i>=0)list[i]=fill;else list.push(fill);
+      return list;
+    });
   }
-  function del(id){return persist(fills.filter(f=>f.id!==id));}
+  function del(id){return persist(cur=>cur.filter(f=>f.id!==id));}
   function items(){return fills;}
   async function getJSON(key,fallback){
     try{const raw=await adapter.get(key);return raw==null?fallback:JSON.parse(raw);}
