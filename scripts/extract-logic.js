@@ -1,0 +1,13 @@
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'reference', 'artifact.html'), 'utf8');
+const a = html.indexOf('/*LOGIC*/');
+const b = html.indexOf('/*ENDLOGIC*/');
+if (a < 0 || b < 0 || b < a) throw new Error('marcadores /*LOGIC*/ e /*ENDLOGIC*/ não encontrados');
+const body = html.slice(a + '/*LOGIC*/'.length, b);
+const exp = 'module.exports={FUELS,DEFAULTS,norm,byDate,parseNum,analyze,sumC,cvOf,fuelStats,stationStats,monthly,distM,nearestStation,checkDraft};\n';
+const out = path.join(root, 'test', 'fixtures', 'artifact-logic.js');
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, body + '\n' + exp);
+console.log('escrito', path.relative(root, out));
