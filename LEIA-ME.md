@@ -21,8 +21,9 @@ O Android só instala APKs de fora da Play Store se você permitir, e a permiss�
 ## 3. Instalar e abrir
 
 1. Toque no arquivo `combustivel-1.0.0.apk` e depois em **Instalar**.
-2. O Play Protect pode avisar sobre um "app desconhecido". Isso é normal, pois o app não vem da Play Store. Toque em **Instalar mesmo assim**.
-3. Abra o **Combustível** pelo ícone na tela de apps.
+2. O Play Protect pode avisar sobre um "app desconhecido". Isso é normal, pois o app não vem da Play Store. Toque em **Instalar mesmo assim**. Se não aparecer, toque em **Mais detalhes** primeiro.
+3. Se a instalação for bloqueada, o **Bloqueador automático** (One UI 6 ou mais novo) pode estar ativo. Desligue-o temporariamente em **Configurações > Segurança e privacidade > Bloqueador automático** (o nome pode variar conforme a versão), instale e ligue de novo.
+4. Abra o **Combustível** pelo ícone na tela de apps.
 
 ## 4. Migrar os dados do artifact
 
