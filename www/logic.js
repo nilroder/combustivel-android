@@ -92,5 +92,29 @@ function checkDraft(existing,draft){
   return {warnings:w,fill:me,all:a};
 }
 
-Object.assign(typeof module!=='undefined'?module.exports:window,{FUELS,FUEL_VAR,DEFAULTS,norm,byDate,parseNum,analyze,sumC,cvOf,fuelStats,stationStats,monthly,distM,nearestStation,checkDraft});
+/* ---------- CSV, importação e botão voltar ---------- */
+function toCSV(items){
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  return 'data,posto,combustivel,litros,valor,km,tanque_cheio,lat,lng\n'+[...items].sort(byDate).map(x=>[x.date,q(x.station),q(x.fuel),x.litres,x.total,x.km||'',x.full?'sim':'nao',x.lat!=null?x.lat:'',x.lng!=null?x.lng:''].join(',')).join('\n');
+}
+function splitCSV(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c=='"'){if(line[i+1]=='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c=='"')q=true;else if(c==','){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;}
+function fillKey(f){return [f.date,norm(f.station),f.fuel,f.litres,f.total].join('|');}
+function parseCSV(text,existing,makeId,now){
+  const lines=String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const seen=new Set(existing.map(fillKey)); const records=[]; let bad=0,dup=0;
+  for(const ln of lines){
+    if(/^data\s*,/i.test(ln))continue; const p=splitCSV(ln);
+    const f=FUELS.find(x=>norm(x)===norm(p[2])), litres=parseNum(p[3]), total=parseNum(p[4]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(p[0]||'')||!f||!(litres>0)||!(total>0)){bad++;continue;}
+    const rec={id:makeId(),date:p[0],createdAt:now+records.length,station:(p[1]||'').trim(),fuel:f,litres,total,km:parseNum(p[5])||0,full:!/^(n|não|nao|0|false)/i.test(p[6]||'sim')};
+    const la=parseNum(p[7]),lo=parseNum(p[8]); if(la!=null&&lo!=null){rec.lat=la;rec.lng=lo;}
+    const k=fillKey(rec); if(seen.has(k)){dup++;continue;}
+    seen.add(k); records.push(rec);
+  }
+  return {records,bad,dup};
+}
+function csvFileName(isoDate){return 'combustivel-'+isoDate+'.csv';}
+function backAction(s){return s.editing?'cancelEdit':s.tab!=='reg'?'toReg':'exit';}
+
+Object.assign(typeof module!=='undefined'?module.exports:window,{FUELS,FUEL_VAR,DEFAULTS,norm,byDate,parseNum,analyze,sumC,cvOf,fuelStats,stationStats,monthly,distM,nearestStation,checkDraft,toCSV,splitCSV,fillKey,parseCSV,csvFileName,backAction});
 })();

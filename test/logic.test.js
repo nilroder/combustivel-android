@@ -84,3 +84,78 @@ test('amostra cobre os casos exigidos', () => {
     assert.ok(n >= 4, key + ' tem ' + n + ' ciclos válidos');
   }
 });
+
+// ---- Task 2: CSV, importação, botão voltar ----
+const ids = () => { let i = 0; return () => 'n' + (++i); };
+
+test('toCSV header and quoting', () => {
+  const lines = L.toCSV(SAMPLE).split('\n');
+  assert.equal(lines[0], 'data,posto,combustivel,litros,valor,km,tanque_cheio,lat,lng');
+  const q = L.toCSV([rec('2026-05-01', 'Posto "X"', 'Álcool', 10, 40, 100, false)]).split('\n')[1];
+  assert.equal(q, '2026-05-01,"Posto ""X""","Álcool",10,40,100,nao,,');
+  const ord = L.toCSV([rec('2026-06-02', 'B', 'Álcool', 1, 1, 1), rec('2026-06-01', 'A', 'Álcool', 1, 1, 1)]).split('\n');
+  assert.ok(ord[1].startsWith('2026-06-01') && ord[2].startsWith('2026-06-02'));
+});
+
+test('parseCSV round-trip', () => {
+  const r = L.parseCSV(L.toCSV(SAMPLE), [], ids(), 0);
+  assert.equal(r.bad, 0);
+  assert.deepEqual(new Set(r.records.map(L.fillKey)), new Set(SAMPLE.map(L.fillKey)));
+});
+
+test('parseCSV keeps quoted station with comma and accents', () => {
+  const r = L.parseCSV('2026-11-12,"Posto São João, Centro","Álcool",42.5,198.9,410,sim,,', [], ids(), 100);
+  assert.equal(r.records.length, 1);
+  const f = r.records[0];
+  assert.equal(f.station, 'Posto São João, Centro');
+  assert.equal(f.fuel, 'Álcool');
+  assert.equal(f.full, true);
+  assert.equal(f.createdAt, 100);
+  assert.equal(f.lat, undefined);
+});
+
+test('parseCSV skips duplicates', () => {
+  const text = L.toCSV(SAMPLE);
+  const first = L.parseCSV(text, [], ids(), 0);
+  const again = L.parseCSV(text, first.records, ids(), 0);
+  assert.equal(again.records.length, 0);
+  assert.equal(again.dup, first.records.length);
+  const line = '2026-11-12,Posto Z,Gasolina,40,240,300,sim,,';
+  const twice = L.parseCSV(line + '\n' + line, [], ids(), 0);
+  assert.equal(twice.records.length, 1);
+  assert.equal(twice.dup, 1);
+});
+
+test('parseCSV counts bad lines', () => {
+  const text = [
+    'data,posto,combustivel,litros,valor,km,tanque_cheio,lat,lng',
+    '12/11/2026,P,Álcool,40,160,300,sim,,',
+    '2026-11-12,P,Diesel,40,160,300,sim,,',
+    '2026-11-12,P,Álcool,0,160,300,sim,,',
+  ].join('\n');
+  const r = L.parseCSV(text, [], ids(), 0);
+  assert.equal(r.bad, 3);
+  assert.equal(r.records.length, 0);
+});
+
+test('parseCSV accepts fuel without accent', () => {
+  const r = L.parseCSV('2026-11-12,P,Alcool,40,160,300,nao,-23.5,-46.6\n2026-11-13,P,Alcool,41,165,300,não,,', [], ids(), 0);
+  assert.equal(r.records.length, 2);
+  assert.equal(r.records[0].fuel, 'Álcool');
+  assert.equal(r.records[0].full, false);
+  assert.equal(r.records[1].full, false);
+  assert.equal(r.records[0].lat, -23.5);
+  assert.equal(r.records[0].lng, -46.6);
+  assert.equal(r.records[1].createdAt, 1);
+});
+
+test('csvFileName', () => {
+  assert.equal(L.csvFileName('2026-12-06'), 'combustivel-2026-12-06.csv');
+});
+
+test('backAction', () => {
+  assert.equal(L.backAction({ editing: 'x', tab: 'reg' }), 'cancelEdit');
+  assert.equal(L.backAction({ editing: 'x', tab: 'his' }), 'cancelEdit');
+  assert.equal(L.backAction({ editing: null, tab: 'pan' }), 'toReg');
+  assert.equal(L.backAction({ editing: null, tab: 'reg' }), 'exit');
+});
