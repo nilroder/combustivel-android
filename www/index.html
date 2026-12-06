@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle de Combustível</title>
+<style>
+:root{--bg:#f4f6f4;--card:#fff;--ink:#16201b;--mute:#5b6a62;--line:#e1e7e3;--acc:#0f766e;--accink:#fff;--bad:#b42318;--badbg:#fde7e4;--warn:#8a5a00;--warnbg:#fff1c9;--ok:#13703f;--okbg:#d9f2e3;--gray:#4b5852;--graybg:#e8ecea;--f1:#2a9d6a;--f2:#d9801a;--f3:#7656d1;--grid:#e1e7e3;--shadow:0 1px 2px rgba(16,32,24,.06),0 2px 8px rgba(16,32,24,.04)}
+@media(prefers-color-scheme:dark){:root{--bg:#101412;--card:#1a201d;--ink:#e8eee9;--mute:#9aa9a0;--line:#2a332e;--acc:#3db5a5;--accink:#052019;--bad:#ff9a8f;--badbg:#42211e;--warn:#f1c76a;--warnbg:#3b3012;--ok:#74dea2;--okbg:#16372a;--gray:#b4c0b9;--graybg:#262e2a;--f1:#4cc38a;--f2:#f0a23a;--f3:#a891f2;--grid:#2a332e;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:650}
+#status{font-size:12px;color:var(--mute);background:var(--graybg);border-radius:99px;padding:3px 10px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:14px 14px 24px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.card h3{font-size:13px;margin:0 0 6px;color:var(--mute);font-weight:600}
+label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px;font-weight:600}
+label.l:first-child{margin-top:0}
+input[type=text],input[type=date],input[type=number]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px}
+input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:11px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:46px}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font:inherit;font-size:14px;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.btn{font:inherit;font-size:17px;font-weight:650;border:0;border-radius:12px;padding:14px 16px;background:var(--acc);color:var(--accink);width:100%;cursor:pointer;min-height:52px}
+.btn.sec{background:var(--graybg);color:var(--ink)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn.sm{font-size:14px;padding:8px 12px;min-height:38px;width:auto;border-radius:10px}
+.btn:disabled{opacity:.5}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.msg{font-size:13px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--graybg);color:var(--ink)}
+.msg.warn{background:var(--warnbg);color:var(--warn)}
+.msg.bad{background:var(--badbg);color:var(--bad)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 0}
+.switch b{font-size:15px}
+.switch small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.tgl{width:52px;height:30px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl[aria-pressed=true]{background:var(--acc)}
+.tgl[aria-pressed=true]::after{transform:translateX(22px)}
+details summary{cursor:pointer;font-size:14px;color:var(--mute);margin-top:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.kpi small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.kpi b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.kpi span{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.b-suspeito{background:var(--badbg);color:var(--bad)}
+.b-atencao{background:var(--warnbg);color:var(--warn)}
+.b-ok{background:var(--okbg);color:var(--ok)}
+.b-poucos,.b-semref{background:var(--graybg);color:var(--gray)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+svg{display:block;width:100%;height:auto}
+svg text{font:11.5px system-ui,sans-serif;fill:var(--mute)}
+svg .v{fill:var(--ink);font-weight:600}
+svg .t{fill:var(--ink)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.item .a{min-width:0}
+.item .a b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .a small{color:var(--mute);font-size:13px}
+.item .r{text-align:right;flex:none}
+.item .r b{font-size:17px}
+.item .r small{display:block;color:var(--mute);font-size:12px}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sc-head b{font-size:16px}
+.sc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sc-nums div small{display:block;color:var(--mute);font-size:11.5px}
+.sc-nums div b{font-size:15px}
+.bar{height:6px;border-radius:9px;background:var(--graybg);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;font:inherit;font-size:11.5px;font-weight:600;border:0;background:transparent;color:var(--mute);padding:9px 2px 8px;cursor:pointer;min-height:58px}
+nav button span{display:block;font-size:20px;line-height:1.1}
+nav button[aria-current=page]{color:var(--acc)}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+a{color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:18px 6px;font-size:14px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+ol.steps{margin:6px 0 0;padding-left:20px;color:var(--ink);font-size:14px}
+ol.steps li{margin:4px 0}
+.edit{border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+</style>
+</head>
+<body>
+<header><h1>⛽ Combustível</h1><div id="status">Carregando…</div></header>
+<main>
+
+<section id="s-reg" class="on">
+  <div id="loadFail"></div>
+  <div id="editBanner"></div>
+  <div class="card" id="formCard">
+    <label class="l" for="fStation">Posto</label>
+    <input type="text" id="fStation" list="stList" placeholder="Nome do posto" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+    <datalist id="stList"></datalist>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:10px;align-items:center">
+      <button class="btn sec sm" type="button" id="btnLoc" style="flex:none">📍 Usar minha localização</button>
+      <a id="lnkMaps" data-ext href="https://www.google.com/maps/search/posto+de+combust%C3%ADvel" target="_blank" rel="noopener" style="font-size:13px;flex:none;margin-left:auto">Ver postos no Maps</a>
+    </div>
+    <div id="locMsg"></div>
+
+    <label class="l">Combustível</label>
+    <div class="seg" id="fFuel" role="group" aria-label="Combustível"></div>
+
+    <div class="row">
+      <div><label class="l" for="fLitres">Litros (da bomba)</label><input type="text" id="fLitres" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <div><label class="l" for="fTotal">Valor pago (R$)</label><input type="text" id="fTotal" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div>
+    <div class="hint" id="ppl">&nbsp;</div>
+
+    <label class="l" for="fKm" id="kmLabel">Km rodados desde o último abastecimento</label>
+    <input type="text" id="fKm" inputmode="decimal" placeholder="0" autocomplete="off">
+    <div class="hint" id="kmHint"></div>
+    <details><summary>Prefere informar o odômetro?</summary>
+      <label class="l" for="fOdo">Odômetro atual (km)</label>
+      <input type="text" id="fOdo" inputmode="numeric" placeholder="Ex.: 84350" autocomplete="off">
+      <div class="hint" id="odoHint">Se houver um odômetro anterior registrado, calculo os km rodados sozinho.</div>
+    </details>
+
+    <label class="l" for="fDate">Data</label>
+    <input type="date" id="fDate">
+
+    <div class="switch">
+      <div><b>Encheu o tanque até desarmar?</b><small>Só tanque cheio entra no cálculo do veredito</small></div>
+      <button class="tgl" id="fFull" type="button" aria-pressed="true" aria-label="Tanque cheio"></button>
+    </div>
+
+    <div id="warn"></div>
+    <div style="margin-top:16px" id="btns"></div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<section id="s-pan"></section>
+<section id="s-pos"></section>
+<section id="s-his"></section>
+</main>
+
+<nav id="nav">
+  <button data-tab="reg" aria-current="page"><span>➕</span>Registrar</button>
+  <button data-tab="pan"><span>📊</span>Painel</button>
+  <button data-tab="pos"><span>📍</span>Postos</button>
+  <button data-tab="his"><span>🕘</span>Histórico</button>
+</nav>
+
+<script src="logic.js"></script>
+<script src="store.js"></script>
+<script src="platform.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
