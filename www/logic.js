@@ -100,7 +100,7 @@ function toCSV(items){
 function splitCSV(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c=='"'){if(line[i+1]=='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c=='"')q=true;else if(c==','){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;}
 function fillKey(f){return [f.date,norm(f.station),f.fuel,f.litres,f.total].join('|');}
 function parseCSV(text,existing,makeId,now){
-  const lines=String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lines=String(text).replace(/^\uFEFF/,'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const seen=new Set(existing.map(fillKey)); const records=[]; let bad=0,dup=0;
   for(const ln of lines){
     if(/^data\s*,/i.test(ln))continue; const p=splitCSV(ln);

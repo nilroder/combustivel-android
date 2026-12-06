@@ -159,3 +159,9 @@ test('backAction', () => {
   assert.equal(L.backAction({ editing: null, tab: 'pan' }), 'toReg');
   assert.equal(L.backAction({ editing: null, tab: 'reg' }), 'exit');
 });
+
+test('parseCSV strips a leading UTF-8 BOM', () => {
+  const r = L.parseCSV('﻿' + L.toCSV(SAMPLE), [], ids(), 0);
+  assert.equal(r.bad, 0);
+  assert.equal(r.records.length, SAMPLE.length);
+});

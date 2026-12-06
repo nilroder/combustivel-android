@@ -2,7 +2,7 @@
 'use strict';
 const KEY='cc_fills_v1';
 function createStore(adapter){
-  let fills=[],loaded=false,queue=Promise.resolve();
+  let fills=[],loaded=false,recovered=false,queue=Promise.resolve();
   function enqueue(fn){
     const p=queue.then(fn);
     queue=p.catch(()=>{});
@@ -17,7 +17,7 @@ function createStore(adapter){
       let bk=KEY+'_corrupt';
       if(await adapter.get(bk)!=null)bk=bk+'_'+Date.now();
       await adapter.set(bk,raw); // failure rejects: stay unloaded
-      fills=[];loaded=true;return fills;
+      fills=[];loaded=true;recovered=true;return fills;
     }
     fills=v;loaded=true;return fills;
   });}
@@ -36,12 +36,13 @@ function createStore(adapter){
   }
   function del(id){return persist(cur=>cur.filter(f=>f.id!==id));}
   function items(){return fills;}
+  function recoveredFromCorrupt(){return recovered;}
   async function getJSON(key,fallback){
     try{const raw=await adapter.get(key);return raw==null?fallback:JSON.parse(raw);}
     catch(e){return fallback;}
   }
   async function setJSON(key,value){await adapter.set(key,JSON.stringify(value));}
-  return {load,save,del,items,getJSON,setJSON};
+  return {load,save,del,items,recoveredFromCorrupt,getJSON,setJSON};
 }
 Object.assign(typeof module!=='undefined'?module.exports:window,{createStore});
 })();

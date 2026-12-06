@@ -26,7 +26,7 @@ async function initStore(){
   }catch(e){
     syncItems(); S.mode='erro'; setStatus('Não consegui ler os dados do celular'); loadFail(); renderAll(); return;
   }
-  $('#loadFail').innerHTML='';
+  $('#loadFail').innerHTML=store.recoveredFromCorrupt()?'<div class="msg warn">Os dados salvos estavam danificados. Guardei uma cópia e comecei do zero. Se você tem um backup em CSV, importe em Histórico.</div>':'';
   syncItems(); S.mode='local';
   const st=await store.getJSON('cc_settings',null); if(st&&typeof st==='object')Object.assign(S.settings,st);
   const lf=await store.getJSON('cc_lastfuel',null); if(typeof lf==='string'&&FUELS.includes(lf)&&!S.editing){S.fuel=lf;renderFuelSeg();}
@@ -239,9 +239,18 @@ function renderHis(){
   h+='</div>';
   $('#s-his').innerHTML=h;
 }
+let importing=false;
 async function doImport(){
+  if(importing)return; importing=true;
+  const b=$('#btnDoImp'); if(b)b.disabled=true;
+  try{ await runImport(); } finally{ importing=false; const b2=$('#btnDoImp'); if(b2)b2.disabled=false; }
+}
+async function runImport(){
   const r=parseCSV(val('taImp'),store.items(),uid,Date.now()); let ok=0,fail=false;
-  for(const rec of r.records){ if(await store.save(rec))ok++; else {fail=true;break;} }
+  for(const rec of r.records){
+    const k=fillKey(rec); if(store.items().some(x=>fillKey(x)===k)){r.dup++;continue;}
+    if(await store.save(rec))ok++; else {fail=true;break;}
+  }
   syncItems(); renderAll(); const m=$('#impMsg'); if(!m)return;
   if(fail){m.textContent=SAVE_FAIL;return;}
   const parts=[]; if(ok)parts.push(ok+' importado'+(ok===1?'':'s')); if(r.dup)parts.push(r.dup+' repetido'+(r.dup===1?'':'s')+' pulado'+(r.dup===1?'':'s')); if(r.bad)parts.push(r.bad+' linha(s) ignorada(s)');

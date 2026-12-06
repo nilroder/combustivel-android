@@ -4,6 +4,7 @@ const TAIL=' Escolha o posto na lista de nomes ou digite.';
 function geoMessage(reason){
   switch(reason){
     case 'denied':return 'A permissão de localização está bloqueada. Abra Configurações > Apps > Combustível > Permissões e ative Localização.'+TAIL;
+    case 'approx':return 'Você permitiu só a localização aproximada, que não basta para reconhecer o posto. Em Configurações > Apps > Combustível > Permissões > Localização, ative "Usar localização precisa".'+TAIL;
     case 'off':return 'O GPS está desligado. Ligue a localização do aparelho e tente de novo.'+TAIL;
     case 'timeout':return 'Não consegui sinal de GPS a tempo. Tente num lugar mais aberto.'+TAIL;
     default:return 'Não consegui pegar a localização aqui.'+TAIL;
@@ -37,10 +38,12 @@ async function getPosition(){
   if(isNative()){
     const G=plug('Geolocation');
     try{
-      let st=(await G.checkPermissions()).location;
-      if(st!=='granted'){
-        st=(await G.requestPermissions({permissions:['location']})).location;
-        if(st==='denied')return {ok:false,reason:'denied'};
+      let pm=await G.checkPermissions();
+      if(pm.location!=='granted'&&pm.coarseLocation!=='granted'){
+        pm=await G.requestPermissions({permissions:['location','coarseLocation']});
+      }
+      if(pm.location!=='granted'){
+        return {ok:false,reason:pm.coarseLocation==='granted'?'approx':'denied'};
       }
       const p=await G.getCurrentPosition({enableHighAccuracy:true,timeout:12000,maximumAge:30000});
       return {ok:true,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};

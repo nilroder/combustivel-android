@@ -88,3 +88,12 @@ test('existing backup is preserved; timestamped key written',async()=>{
   const ks=[...a.m.keys()].filter(k=>/^cc_fills_v1_corrupt_\d+$/.test(k));
   assert.strictEqual(ks.length,1);assert.strictEqual(a.m.get(ks[0]),'{second');
 });
+test('recoveredFromCorrupt reflects a corrupt load',async()=>{
+  const a=mem(),s=createStore(a);
+  assert.strictEqual(s.recoveredFromCorrupt(),false);
+  a.m.set(K,'{oops');
+  await s.load();
+  assert.strictEqual(s.recoveredFromCorrupt(),true);
+  const ok=createStore(mem());await ok.load();
+  assert.strictEqual(ok.recoveredFromCorrupt(),false);
+});

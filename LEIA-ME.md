@@ -32,11 +32,13 @@ O Android só instala APKs de fora da Play Store se você permitir, e a permiss�
 3. Cole o texto na caixa, ou toque em **Escolher arquivo .csv** se você tiver salvo um arquivo.
 4. Toque em **Importar** para confirmar.
 
+Dica: abra o artifact no próprio celular (app Claude) e copie lá; ou cole o texto copiado no WhatsApp/e-mail para você mesmo e copie de novo no celular. Se o artifact mostrava "Salvo só neste navegador", exporte nesse mesmo navegador.
+
 Confira depois nas abas **Painel** e **Histórico** se os registros apareceram.
 
 ## 5. Localização
 
-Na primeira vez que tocar em **📍 Usar minha localização** (aba **Registrar**), escolha **Durante o uso do app**.
+Na primeira vez que tocar em **📍 Usar minha localização** (aba **Registrar**), escolha **Durante o uso do app**. Quando o Android perguntar, deixe **Precisa** marcado (não **Aproximada**).
 
 ## 6. Backup
 
