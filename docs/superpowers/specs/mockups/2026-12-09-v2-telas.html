@@ -1,0 +1,99 @@
+<style>
+.ph{width:300px;background:#f4f6f4;border:8px solid #16201b;border-radius:30px;padding:0 0 10px;font:14px/1.35 system-ui,sans-serif;color:#16201b;overflow:hidden;flex:none}
+.ph .top{background:#0f766e;color:#fff;padding:14px 14px 12px}
+.ph .top small{opacity:.8}
+.carsel{display:flex;gap:6px;margin-top:8px}
+.carsel span{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;font-size:12px}
+.carsel span.on{background:#fff;color:#0f766e;font-weight:700}
+.c{background:#fff;border:1px solid #e1e7e3;border-radius:14px;margin:10px;padding:12px}
+.c h4{margin:0 0 6px;font-size:12px;color:#5b6a62;text-transform:uppercase;letter-spacing:.03em}
+.big{font-size:26px;font-weight:750}
+.row{display:flex;justify-content:space-between;margin:3px 0}
+.up{color:#b42318;font-weight:650}.dn{color:#13703f;font-weight:650}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:6px}
+.bars i{flex:1;background:#0f766e;border-radius:4px 4px 0 0;opacity:.85}
+.bars i.cur{background:#d9801a}
+.tip{background:#d9f2e3;color:#13703f;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+.warn{background:#fff1c9;color:#8a5a00;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+.nav{display:flex;justify-content:space-around;font-size:11px;color:#5b6a62;margin:8px 10px 0;border-top:1px solid #e1e7e3;padding-top:8px}
+.nav b{color:#0f766e}
+.phones{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 16px}
+.cap{font-size:13px;color:#5b6a62;margin:6px 4px 0;max-width:300px}
+</style>
+
+<h2>Proposta: relatórios automáticos + vários carros</h2>
+<p class="subtitle">Esboços, não o visual final. Role para o lado para ver as 3 telas. Depois marque, na lista abaixo, os relatórios que te interessam.</p>
+
+<div class="phones">
+
+<div>
+<div class="ph">
+  <div class="top"><b style="font-size:17px">Painel</b><br><small>Dezembro 2026</small>
+    <div class="carsel"><span class="on">🚗 Onix</span><span>🚙 HR-V</span><span>Todos</span></div></div>
+  <div class="c"><h4>Gasto no mês</h4><div class="big">R$ 412</div>
+    <div class="row"><span>vs. média dos meses</span><span class="up">+18%</span></div>
+    <div class="row"><span>Previsão até dia 31</span><b>R$ 530</b></div></div>
+  <div class="c"><h4>Custo por km</h4><div class="big">R$ 0,46</div>
+    <div class="bars"><i style="height:55%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:58%"></i><i style="height:66%"></i><i class="cur" style="height:72%"></i></div>
+    <div class="row" style="font-size:11px;color:#5b6a62"><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div></div>
+  <div class="c"><h4>Consumo</h4><div class="row"><span>Média</span><b>11,8 km/L</b></div>
+    <div class="warn">⚠️ Os 2 últimos tanques renderam 14% menos que o normal. Vale checar a calibragem dos pneus.</div></div>
+  <div class="nav"><b>Painel</b><span>Registrar</span><span>Relatórios</span><span>Histórico</span></div>
+</div>
+<p class="cap"><b>1.</b> Painel por carro: seletor no topo, gasto do mês comparado à média, previsão do mês e alerta quando o consumo cai.</p>
+</div>
+
+<div>
+<div class="ph">
+  <div class="top"><b style="font-size:17px">Álcool ou gasolina?</b><br><small>Baseado no consumo real do Onix</small></div>
+  <div class="c"><h4>Preço hoje na bomba</h4>
+    <div class="row"><span>Álcool</span><b>R$ 4,19</b></div>
+    <div class="row"><span>Gasolina</span><b>R$ 5,99</b></div></div>
+  <div class="c"><h4>No seu carro</h4>
+    <div class="row"><span>Álcool</span><span>8,4 km/L → <b>R$ 0,50/km</b></span></div>
+    <div class="row"><span>Gasolina</span><span>11,9 km/L → <b>R$ 0,50/km</b></span></div>
+    <div class="row"><span>Seu ponto de troca</span><b>71%</b></div>
+    <div class="tip">✅ Empate técnico. Abaixo de R$ 4,25 o álcool passa a compensar. Num tanque de 45 L a diferença é ~R$ 1.</div></div>
+  <div class="c"><h4>Postos mais baratos (seu histórico)</h4>
+    <div class="row"><span>Posto Avenida</span><b>R$ 5,89</b></div>
+    <div class="row"><span>Posto Ipiranga Centro</span><b>R$ 6,05</b></div></div>
+  <div class="nav"><span>Painel</span><span>Registrar</span><b>Relatórios</b><span>Histórico</span></div>
+</div>
+<p class="cap"><b>2.</b> Decisão na bomba: digita os dois preços e o app diz qual compensa usando o consumo do <i>seu</i> carro, não a regra genérica dos 70%.</p>
+</div>
+
+<div>
+<div class="ph">
+  <div class="top"><b style="font-size:17px">Comparar carros</b><br><small>Últimos 6 meses</small></div>
+  <div class="c"><h4>Custo por km</h4>
+    <div class="row"><span>🚗 Onix</span><b>R$ 0,46</b></div>
+    <div style="height:8px;background:#0f766e;border-radius:4px;width:62%;margin-bottom:6px"></div>
+    <div class="row"><span>🚙 HR-V</span><b>R$ 0,74</b></div>
+    <div style="height:8px;background:#d9801a;border-radius:4px;width:100%"></div></div>
+  <div class="c"><h4>Gasto total</h4>
+    <div class="row"><span>🚗 Onix</span><b>R$ 2.410</b></div>
+    <div class="row"><span>🚙 HR-V</span><b>R$ 1.980</b></div>
+    <div class="row"><span>Somados</span><b>R$ 4.390</b></div></div>
+  <div class="c"><h4>Resumo do ano (2026)</h4>
+    <div class="row"><span>Litros</span><b>1.020 L</b></div>
+    <div class="row"><span>Km rodados</span><b>11.400 km</b></div>
+    <div class="row"><span>Mês mais caro</span><b>Dezembro</b></div>
+    <div class="row"><span>Compartilhar</span><b style="color:#0f766e">imagem / CSV</b></div></div>
+  <div class="nav"><span>Painel</span><span>Registrar</span><b>Relatórios</b><span>Histórico</span></div>
+</div>
+<p class="cap"><b>3.</b> Comparativo entre carros e resumo anual, com opção de compartilhar como imagem.</p>
+</div>
+
+</div>
+
+<h3>Quais relatórios você quer? (pode marcar vários)</h3>
+<div class="options" data-multiselect>
+  <div class="option" data-choice="mes" onclick="toggleSelect(this)"><div class="letter">A</div><div class="content"><h3>Resumo do mês</h3><p>Gasto, km, consumo e custo por km, comparados ao mês anterior e à média.</p></div></div>
+  <div class="option" data-choice="previsao" onclick="toggleSelect(this)"><div class="letter">B</div><div class="content"><h3>Previsão</h3><p>Quanto você deve gastar até o fim do mês e do ano, e quando deve ser o próximo abastecimento.</p></div></div>
+  <div class="option" data-choice="alcool" onclick="toggleSelect(this)"><div class="letter">C</div><div class="content"><h3>Álcool ou gasolina?</h3><p>Calculadora na bomba usando o consumo real de cada carro.</p></div></div>
+  <div class="option" data-choice="alerta" onclick="toggleSelect(this)"><div class="letter">D</div><div class="content"><h3>Alerta de consumo</h3><p>Avisa quando o carro passa a render menos que o normal (pneu, manutenção).</p></div></div>
+  <div class="option" data-choice="preco" onclick="toggleSelect(this)"><div class="letter">E</div><div class="content"><h3>Evolução do preço do litro</h3><p>Gráfico do preço pago ao longo do tempo, por combustível.</p></div></div>
+  <div class="option" data-choice="postos" onclick="toggleSelect(this)"><div class="letter">F</div><div class="content"><h3>Ranking de postos</h3><p>Mais barato e onde o carro rende mais (já existe parcialmente, seria melhorado).</p></div></div>
+  <div class="option" data-choice="carros" onclick="toggleSelect(this)"><div class="letter">G</div><div class="content"><h3>Comparar carros</h3><p>Custo por km e gasto total lado a lado.</p></div></div>
+  <div class="option" data-choice="ano" onclick="toggleSelect(this)"><div class="letter">H</div><div class="content"><h3>Resumo anual compartilhável</h3><p>Totais do ano, gerados como imagem para mandar no WhatsApp.</p></div></div>
+</div>

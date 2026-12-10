@@ -5,3 +5,5 @@ android/keystore.properties
 android/app/build/
 android/.gradle/
 *.apk
+.DS_Store
+.secrets-denylist
