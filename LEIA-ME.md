@@ -1,6 +1,24 @@
-# Combustível — instalação e migração
+# Combustível — instalação e atualização
 
-Guia para instalar o `combustivel-1.0.0.apk` num celular Samsung e trazer os dados do artifact.
+Guia para instalar o `combustivel-2.0.0.apk` num celular Samsung, atualizar da versão 1.0.0 e trazer dados antigos.
+
+## Novidades da 2.0.0
+
+- **Vários carros:** cadastre cada carro e escolha qual está ativo; cada um tem seu histórico.
+- **8 relatórios:** Resumo do mês, Previsão, Álcool ou gasolina?, Alerta de consumo, Evolução do preço do litro, Ranking de postos, Comparar carros e Resumo anual compartilhável.
+- **Visual novo:** interface refeita com modo claro e escuro, painel e gráficos.
+- Tudo da 1.0.0 continua: odômetro, localização para reconhecer o posto, backup em CSV.
+
+## Atualizar da 1.0.0
+
+1. **Antes de tudo, exporte o CSV** na versão antiga: **Histórico > Exportar (CSV) > Salvar / compartilhar arquivo**. Guarde o arquivo no Drive.
+2. Instale o `combustivel-2.0.0.apk` **por cima** do app antigo (sem desinstalar). A assinatura é a mesma, então o Android atualiza e mantém os dados.
+3. Ao abrir, os abastecimentos antigos aparecem no carro **Meu carro**. Para renomear, vá em **Ajustes**.
+4. Se algo não aparecer, importe o CSV do passo 1 (seção 4).
+
+**Nunca desinstale a 1.0.0 antes de atualizar:** desinstalar apaga todos os dados.
+
+Se o app abrir em branco, atualize o **Android System WebView** (e o Google Chrome) na Play Store e abra de novo.
 
 ## 1. Passar o APK para o celular
 
@@ -20,19 +38,19 @@ O Android só instala APKs de fora da Play Store se você permitir, e a permiss�
 
 ## 3. Instalar e abrir
 
-1. Toque no arquivo `combustivel-1.0.0.apk` e depois em **Instalar**.
+1. Toque no arquivo `combustivel-2.0.0.apk` e depois em **Instalar**.
 2. O Play Protect pode avisar sobre um "app desconhecido". Isso é normal, pois o app não vem da Play Store. Toque em **Instalar mesmo assim**. Se não aparecer, toque em **Mais detalhes** primeiro.
 3. Se a instalação for bloqueada, o **Bloqueador automático** (One UI 6 ou mais novo) pode estar ativo. Desligue-o temporariamente em **Configurações > Segurança e privacidade > Bloqueador automático** (o nome pode variar conforme a versão), instale e ligue de novo.
 4. Abra o **Combustível** pelo ícone na tela de apps.
 
-## 4. Migrar os dados do artifact
+## 4. Importar dados de um CSV
 
-1. No artifact, vá em **Histórico > Exportar (CSV) > Copiar**.
-2. No app, vá em **Histórico**, no card **Seus dados**, e toque em **Importar**.
+1. Na versão antiga (ou em outro aparelho), vá em **Histórico > Exportar (CSV) > Copiar** ou salve o arquivo.
+2. No app, vá em **Ajustes** (ou no card **Seus dados**) e toque em **Importar**.
 3. Cole o texto na caixa, ou toque em **Escolher arquivo .csv** se você tiver salvo um arquivo.
 4. Toque em **Importar** para confirmar.
 
-Dica: abra o artifact no próprio celular (app Claude) e copie lá; ou cole o texto copiado no WhatsApp/e-mail para você mesmo e copie de novo no celular. Se o artifact mostrava "Salvo só neste navegador", exporte nesse mesmo navegador.
+Dica: cole o texto copiado no WhatsApp/e-mail para você mesmo e copie de novo no celular.
 
 Confira depois nas abas **Painel** e **Histórico** se os registros apareceram.
 
@@ -55,10 +73,10 @@ Sem esses dois arquivos não é possível instalar versões novas por cima da at
 
 ## 8. Gerar um APK novo (opcional)
 
-Precisa de Java 17 e do Android SDK. Na pasta do projeto:
+Precisa de JDK 21, Node 22 ou mais novo e do Android SDK (plataforma 36, build-tools 36.0.0). O projeto usa Capacitor 8. Na pasta do projeto:
 
 ```bash
-export JAVA_HOME=$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home
+export JAVA_HOME=$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home
 ```
 
 ```bash
@@ -76,13 +94,16 @@ export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
 Depois gere o APK:
 
 ```bash
-npm run sync && npm run build:apk
+npm ci
+npm run build && npm run sync && npm run build:apk
 ```
+
+O `.npmrc` do projeto já ativa `legacy-peer-deps` (necessário por causa do Vitest 4).
 
 Copie o resultado para o nome com a versão:
 
 ```bash
-cp android/app/build/outputs/apk/release/app-release.apk combustivel-1.0.0.apk
+cp android/app/build/outputs/apk/release/app-release.apk combustivel-2.0.0.apk
 ```
 
-Para uma versão nova, aumente `versionCode` e `versionName` em `android/app/build.gradle` antes de gerar, e use o novo número no nome do arquivo. O APK é assinado automaticamente com a chave descrita em `android/keystore.properties`.
+Para uma versão nova, aumente `versionCode` e `versionName` em `android/app/build.gradle` (a 2.0.0 é `versionCode 2`) antes de gerar, e use o novo número no nome do arquivo. O APK é assinado automaticamente com a chave descrita em `android/keystore.properties`.

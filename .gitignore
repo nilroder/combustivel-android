@@ -11,3 +11,4 @@ dist/
 *.jks
 *.aab
 legacy/v1/node_modules
+android/local.properties
