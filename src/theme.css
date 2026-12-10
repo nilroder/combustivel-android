@@ -1,18 +1,49 @@
 :root {
+  /* v1 light palette */
+  --app-bg: #f4f6f4;
+  --app-card: #ffffff;
+  --app-ink: #16201b;
+  --app-mute: #5b6a62;
+  --app-line: #e1e7e3;
+  --app-soft: #e8ecea;
+  --app-bad: #b42318;
+  --app-badbg: #fde7e4;
+  --app-warn: #8a5a00;
+  --app-warnbg: #fff1c9;
+  --app-ok: #13703f;
+  --app-okbg: #d9f2e3;
+  --app-shadow: 0 1px 2px rgba(16, 32, 24, 0.06), 0 2px 8px rgba(16, 32, 24, 0.04);
+
   --ion-color-primary: #0f766e;
   --ion-color-primary-rgb: 15, 118, 110;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #0d6861;
   --ion-color-primary-tint: #278480;
-  --ion-background-color: #f4f6f4;
+  --ion-color-danger: #b42318;
+  --ion-color-danger-rgb: 180, 35, 24;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9e1f15;
+  --ion-color-danger-tint: #bc392f;
+
+  --ion-background-color: var(--app-bg);
   --ion-background-color-rgb: 244, 246, 244;
-  --ion-text-color: #141a17;
-  --ion-text-color-rgb: 20, 26, 23;
-  --ion-toolbar-background: #f4f6f4;
-  --ion-tab-bar-background: #ffffff;
-  --ion-item-background: #ffffff;
-  --ion-card-background: #ffffff;
+  --ion-text-color: var(--app-ink);
+  --ion-text-color-rgb: 22, 32, 27;
+  --ion-border-color: var(--app-line);
+  --ion-item-border-color: var(--app-line);
+  --ion-toolbar-background: var(--app-bg);
+  --ion-toolbar-color: var(--app-ink);
+  --ion-toolbar-border-color: var(--app-line);
+  --ion-tab-bar-background: var(--app-card);
+  --ion-tab-bar-border-color: var(--app-line);
+  --ion-tab-bar-color: var(--app-mute);
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+  --ion-item-background: var(--app-card);
+  --ion-card-background: var(--app-card);
+  --ion-overlay-background-color: var(--app-card);
+
   --fuel-alcool: #2a9d6a;
   --fuel-gasolina: #d9801a;
   --fuel-aditivada: #7656d1;
@@ -20,22 +51,208 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ion-color-primary: #2dd4bf;
-    --ion-color-primary-rgb: 45, 212, 191;
-    --ion-color-primary-contrast: #04201d;
-    --ion-color-primary-contrast-rgb: 4, 32, 29;
-    --ion-color-primary-shade: #28bba8;
-    --ion-color-primary-tint: #42d8c5;
-    --ion-background-color: #101412;
+    /* v1 dark palette */
+    --app-bg: #101412;
+    --app-card: #1a201d;
+    --app-ink: #e8eee9;
+    --app-mute: #9aa9a0;
+    --app-line: #2a332e;
+    --app-soft: #262e2a;
+    --app-bad: #ff9a8f;
+    --app-badbg: #42211e;
+    --app-warn: #f1c76a;
+    --app-warnbg: #3b3012;
+    --app-ok: #74dea2;
+    --app-okbg: #16372a;
+    --app-shadow: none;
+
+    --ion-color-primary: #3db5a5;
+    --ion-color-primary-rgb: 61, 181, 165;
+    --ion-color-primary-contrast: #052019;
+    --ion-color-primary-contrast-rgb: 5, 32, 25;
+    --ion-color-primary-shade: #369f91;
+    --ion-color-primary-tint: #50bcae;
+    --ion-color-danger: #ff9a8f;
+    --ion-color-danger-rgb: 255, 154, 143;
+    --ion-color-danger-contrast: #42211e;
+    --ion-color-danger-contrast-rgb: 66, 33, 30;
+    --ion-color-danger-shade: #e0887e;
+    --ion-color-danger-tint: #ffa49a;
+
     --ion-background-color-rgb: 16, 20, 18;
-    --ion-text-color: #e8ede9;
-    --ion-text-color-rgb: 232, 237, 233;
-    --ion-toolbar-background: #101412;
-    --ion-tab-bar-background: #171c19;
-    --ion-item-background: #171c19;
-    --ion-card-background: #171c19;
+    --ion-text-color-rgb: 232, 238, 233;
+
     --fuel-alcool: #4cc38a;
     --fuel-gasolina: #f0a23a;
     --fuel-aditivada: #a891f2;
   }
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+ion-toolbar {
+  --border-width: 0 0 1px;
+}
+
+ion-title {
+  font-weight: 700;
+}
+
+/* Cards: rounded, bordered, big numbers (as in the approved sketch) */
+.app-card {
+  background: var(--app-card);
+  border: 1px solid var(--app-line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 0 0 12px;
+  box-shadow: var(--app-shadow);
+}
+.app-card h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--app-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.app-big {
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.app-sub {
+  font-size: 14px;
+  color: var(--app-mute);
+  margin-top: 4px;
+}
+.app-hint {
+  font-size: 13px;
+  color: var(--app-mute);
+  margin: 8px 0 0;
+}
+.app-empty {
+  text-align: center;
+  padding: 28px 16px;
+}
+.app-empty b {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.app-empty p {
+  margin: 0;
+  color: var(--app-mute);
+  font-size: 14px;
+}
+
+.app-msg {
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--app-soft);
+  color: var(--app-ink);
+  margin: 0 0 12px;
+}
+.app-msg.bad { background: var(--app-badbg); color: var(--app-bad); }
+.app-msg.warn { background: var(--app-warnbg); color: var(--app-warn); }
+.app-msg.ok { background: var(--app-okbg); color: var(--app-ok); }
+
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Car picker: horizontal chip row */
+.car-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 12px 10px;
+  scrollbar-width: none;
+}
+.car-picker::-webkit-scrollbar { display: none; }
+.car-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--app-line);
+  background: var(--app-card);
+  color: var(--app-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.car-chip[aria-pressed='true'] {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+.car-chip .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Choice buttons (emoji, colour swatches) */
+.pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.pick {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--app-line);
+  background: var(--app-bg);
+  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.pick[aria-pressed='true'] {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 2px var(--ion-color-primary);
+}
+.pick.swatch {
+  border-radius: 50%;
+  border-color: transparent;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--app-mute);
+  margin: 16px 0 4px;
+}
+
+textarea.app-text {
+  width: 100%;
+  min-height: 140px;
+  font: 13px/1.4 ui-monospace, Menlo, monospace;
+  color: var(--app-ink);
+  background: var(--app-bg);
+  border: 1.5px solid var(--app-line);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+}
+
+ion-button {
+  min-height: 48px;
 }
