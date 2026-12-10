@@ -42,3 +42,32 @@ export interface Settings {
   suspect: number;
   warn: number;
 }
+
+export interface Car {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  fuels: Fuel[];
+  tankL: number | null;
+  archived: boolean;
+}
+
+export interface AppData {
+  schema: 2;
+  cars: Car[];
+  fills: Fill[];
+  activeCarId: string;
+  settings: Settings;
+  lastFuel: Record<string, Fuel>;
+  dismissedAlert: Record<string, string>;
+}
+
+export type Scope = string | 'all';
+
+export interface KV {
+  get(k: string): Promise<string | null>;
+  set(k: string, v: string): Promise<void>;
+}
+
+export type LoadNotice = 'migrated' | 'corruptV1' | 'corruptV2' | null;
