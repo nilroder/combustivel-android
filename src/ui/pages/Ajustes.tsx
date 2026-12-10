@@ -131,18 +131,37 @@ function CarModal({ draft, onClose }: { draft: Draft | null; onClose(): void }) 
   const [err, setErr] = useState<string | null>(null);
   const set = (p: Partial<Draft>) => { setD((x) => ({ ...x, ...p })); setErr(null); };
 
+  const saving = useRef(false);
+  const [busy, setBusy] = useState(false);
+
   const save = async () => {
+    if (saving.current) return;
     const e = draftError(d, state.data);
     if (e) { setErr(e); return; }
-    const old = d.id ? state.data.cars.find((c) => c.id === d.id) : undefined;
-    const car: Car = {
-      id: d.id ?? uid(), name: d.name.trim(), icon: d.icon, color: d.color,
-      fuels: FUELS.filter((f) => d.fuels.includes(f)),
-      tankL: d.tank.trim() ? parseNum(d.tank) : null,
-      archived: old?.archived ?? false,
-    };
-    if (await update((x) => upsertCar(x, car))) onClose();
-    else setErr(SAVE_FAIL);
+    saving.current = true;
+    setBusy(true);
+    try {
+      const id = d.id ?? uid();
+      let late: string | null = null;
+      const ok = await update((x) => {
+        // Re-check against the latest data: another save may have landed meanwhile.
+        late = draftError(d, x);
+        if (late) return x;
+        const old = d.id ? x.cars.find((c) => c.id === d.id) : undefined;
+        return upsertCar(x, {
+          id, name: d.name.trim(), icon: d.icon, color: d.color,
+          fuels: FUELS.filter((f) => d.fuels.includes(f)),
+          tankL: d.tank.trim() ? parseNum(d.tank) : null,
+          archived: old?.archived ?? false,
+        });
+      });
+      if (!ok) setErr(SAVE_FAIL);
+      else if (late) setErr(late);
+      else onClose();
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
   };
 
   return (
@@ -151,7 +170,7 @@ function CarModal({ draft, onClose }: { draft: Draft | null; onClose(): void }) 
         <IonToolbar>
           <IonButtons slot="start"><IonButton onClick={onClose}>Cancelar</IonButton></IonButtons>
           <IonTitle>{d.id ? 'Editar carro' : 'Novo carro'}</IonTitle>
-          <IonButtons slot="end"><IonButton strong onClick={() => void save()}>Salvar</IonButton></IonButtons>
+          <IonButtons slot="end"><IonButton strong disabled={busy} onClick={() => void save()}>Salvar</IonButton></IonButtons>
         </IonToolbar>
       </IonHeader>
       <IonContent className="ion-padding">
@@ -190,7 +209,7 @@ function CarModal({ draft, onClose }: { draft: Draft | null; onClose(): void }) 
         <p className="app-hint">Com o tanque cadastrado, o app mostra quanto você economiza num tanque cheio.</p>
 
         {err && <div className="app-msg bad" style={{ marginTop: 12 }}>{err}</div>}
-        <IonButton expand="block" style={{ marginTop: 16 }} onClick={() => void save()}>Salvar</IonButton>
+        <IonButton expand="block" style={{ marginTop: 16 }} disabled={busy} onClick={() => void save()}>Salvar</IonButton>
       </IonContent>
     </IonModal>
   );
