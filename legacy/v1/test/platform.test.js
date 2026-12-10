@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert');
-const {geoMessage}=require('../www/platform.js');
+const {geoMessage}=require('../platform.js');
 test('geoMessage covers denied, off and timeout',()=>{
   assert.ok(geoMessage('denied').includes('Configurações'));
   assert.ok(geoMessage('denied').includes('Localização'));
@@ -8,7 +8,7 @@ test('geoMessage covers denied, off and timeout',()=>{
   for(const r of ['denied','off','timeout','unavailable'])
     assert.match(geoMessage(r),/(digite|escolha).*(lista|posto)|lista.*digite/i);
 });
-const {Platform}=require('../www/platform.js');
+const {Platform}=require('../platform.js');
 test('geoMessage approx explains precise location and keeps TAIL',()=>{
   const m=geoMessage('approx');
   assert.ok(m.includes('precisa'));

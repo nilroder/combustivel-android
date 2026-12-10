@@ -7,3 +7,7 @@ android/.gradle/
 *.apk
 .DS_Store
 .secrets-denylist
+dist/
+*.jks
+*.aab
+legacy/v1/node_modules

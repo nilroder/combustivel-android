@@ -1,26 +1,44 @@
 {
   "name": "combustivel",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "serve": "python3 -m http.server 5173 -d www",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:legacy": "node --test legacy/v1/test/*.test.js",
     "sync": "npx cap sync android",
     "build:apk": "cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.4",
-    "@capacitor/app": "^6.0.3",
-    "@capacitor/app-launcher": "^6.0.4",
-    "@capacitor/core": "^6.2.4",
-    "@capacitor/filesystem": "^6.0.4",
-    "@capacitor/geolocation": "^6.1.1",
-    "@capacitor/preferences": "^6.0.4",
-    "@capacitor/share": "^6.0.4",
-    "@capacitor/status-bar": "^6.0.3"
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/app-launcher": "^8.0.1",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/geolocation": "^8.2.6",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.4",
+    "@ionic/react": "^8.8.21",
+    "@ionic/react-router": "^8.8.21",
+    "ionicons": "^8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^5.3.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.4",
-    "sharp": "^0.33.5"
+    "@capacitor/cli": "^8.6.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/react-router-dom": "^5.3.3",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^31.0.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }

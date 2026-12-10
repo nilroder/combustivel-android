@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const orig = require('./fixtures/artifact-logic.js');
-const L = require('../www/logic.js');
+const L = require('../logic.js');
 
 let n = 0;
 const rec = (date, station, fuel, litres, total, km, full = true, extra = {}) =>

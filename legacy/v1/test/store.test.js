@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert');
-const {createStore}=require('../www/store.js');
+const {createStore}=require('../store.js');
 const mem=()=>{const m=new Map();return {m,get:async k=>m.has(k)?m.get(k):null,set:async(k,v)=>{m.set(k,v);}};};
 const K='cc_fills_v1';
 test('save persists before resolving',async()=>{
