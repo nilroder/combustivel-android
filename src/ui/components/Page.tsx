@@ -1,17 +1,22 @@
 import type { ReactNode, Ref } from 'react';
-import { IonButton, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/react';
+import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/react';
 import { useApp } from '../../state/AppContext';
 import { CarPicker } from './CarPicker';
 
-/** The real shell of every tab: header (with optional car picker) and content that waits for the data. */
-export function Page({ title, picker = false, contentRef, children }: {
-  title: string; picker?: boolean; contentRef?: Ref<HTMLIonContentElement>; children?: ReactNode;
+/** The real shell of every tab: header (with optional car picker and back button) and content that waits for the data. */
+export function Page({ title, picker = false, back, contentRef, children }: {
+  title: string; picker?: boolean; back?: string; contentRef?: Ref<HTMLIonContentElement>; children?: ReactNode;
 }) {
   const { state, retryLoad } = useApp();
   return (
     <IonPage>
       <IonHeader>
         <IonToolbar>
+          {back && (
+            <IonButtons slot="start">
+              <IonBackButton defaultHref={back} text="" aria-label="Voltar" />
+            </IonButtons>
+          )}
           <IonTitle>{title}</IonTitle>
         </IonToolbar>
         {picker && state.status === 'ready' && (
