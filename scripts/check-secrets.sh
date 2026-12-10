@@ -7,11 +7,11 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 # 1. forbidden tracked files
 FILES=$(git ls-files) || fail "git-ls-files"
-if printf '%s\n' "$FILES" | grep -E -q '\.(keystore|jks|apk|aab)$|keystore\.properties|local\.properties'; then
+if grep -E -q '\.(keystore|jks|apk|aab)$|keystore\.properties|local\.properties' <<<"$FILES"; then
   fail "tracked-sensitive-files"
 fi
 HIST=$(git log --all --name-only --pretty=format:) || fail "git-log"
-if printf '%s\n' "$HIST" | grep -E -q '\.(keystore|jks|apk|aab)$|(^|/)keystore\.properties$|(^|/)local\.properties$'; then
+if grep -E -q '\.(keystore|jks|apk|aab)$|(^|/)keystore\.properties$|(^|/)local\.properties$' <<<"$HIST"; then
   fail "sensitive-files-in-history"
 fi
 
@@ -28,7 +28,7 @@ grep -F -q -i -- 'claude.ai/artifact' "$LOGP" && fail "artifact-link-in-history"
 if grep -E -i -h '(storePassword|keyPassword)=' "$LOGP" \
    | sed -E 's/.*(storePassword|keyPassword)=//I' \
    | sed -E 's/[[:space:]]+$//' \
-   | grep -E -v '^$|^<.*>$|^CHANGE_ME$|^\*+$' | grep -q .; then
+   | grep -E -v '^$|^<.*>$|^CHANGE_ME$|^\*+$' | grep . >/dev/null; then
   fail "password-assignment-in-history"
 fi
 
