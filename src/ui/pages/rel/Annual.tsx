@@ -44,7 +44,8 @@ export default function Annual() {
         if (r.ok || r.reason === 'cancel') return;
       } catch { /* fall back to text below */ }
       const t = await shareText(`Resumo ${s.year}`, annualText(s, label));
-      setMsg(t.ok || t.reason === 'cancel' ? IMAGE_FAIL : SHARE_FAIL);
+      if (t.ok) setMsg(IMAGE_FAIL);
+      else if (t.reason !== 'cancel') setMsg(SHARE_FAIL);
     } finally {
       sharing.current = false;
       setBusy(false);

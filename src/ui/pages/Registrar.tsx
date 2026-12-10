@@ -10,7 +10,7 @@ import { geoMessage, getPosition, openExternal } from '../../platform/platform';
 import { SAVE_FAIL, useApp } from '../../state/AppContext';
 import { LoadNotices, Page } from '../components/Page';
 import { brl, dmy, inputNum, nf, pctS } from '../format';
-import { kmFromOdo, resultSummary, stationChips, stationNames, validateDraft, type DraftFields, type ResultSummary } from './registrarLogic';
+import { kmAfterCarChange, kmFromOdo, resultSummary, stationChips, stationNames, validateDraft, type DraftFields, type ResultSummary } from './registrarLogic';
 
 const todayISO = () => new Date().toLocaleDateString('sv-SE');
 const MAPS_URL = 'https://www.google.com/maps/search/posto+de+combust%C3%ADvel';
@@ -51,6 +51,7 @@ export default function Registrar() {
   const [result, setResult] = useState<Result>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
   const saving = useRef(false);
   const locating = useRef(false);
   const warnSig = useRef<string | null>(null);
@@ -66,7 +67,12 @@ export default function Registrar() {
   useEffect(() => {
     if (state.status !== 'ready' || editingId) return;
     const carId = defaultCarId(state.data, state.scope);
-    setForm((f) => ({ ...f, carId, fuel: defaultFuel(state.data, state.data.cars.find((c) => c.id === carId)) }));
+    setForm((f) => {
+      const same = f.carId === carId;
+      const r = same ? { km: f.km, kmAuto } : kmAfterCarChange(kmAuto, f.km, parseNum(f.odo), lastOdo(state.data.fills.filter((x) => x.carId === carId)), inputNum);
+      if (r.kmAuto !== kmAuto) setKmAuto(r.kmAuto);
+      return { ...f, carId, km: r.km, fuel: defaultFuel(state.data, state.data.cars.find((c) => c.id === carId)) };
+    });
   }, [state.status, state.scope]);
 
   // Start or end an edit (from Histórico, the back button, Cancelar, save or delete).
@@ -127,13 +133,9 @@ export default function Registrar() {
   const pickCar = (c: Car) => {
     if (c.id === carId) return;
     const nextFuel = c.fuels.includes(fuel) && editingId ? fuel : defaultFuel(data, c);
-    let km = form.km;
-    if (kmAuto) {
-      const k = kmFromOdo(parseNum(form.odo), lastOdo(data.fills.filter((f) => f.carId === c.id), editingId ?? undefined));
-      if (k != null) km = inputNum(k);
-      else { km = ''; setKmAuto(false); }
-    }
-    set({ carId: c.id, fuel: nextFuel, km });
+    const r = kmAfterCarChange(kmAuto, form.km, parseNum(form.odo), lastOdo(data.fills.filter((f) => f.carId === c.id), editingId ?? undefined), inputNum);
+    if (r.kmAuto !== kmAuto) setKmAuto(r.kmAuto);
+    set({ carId: c.id, fuel: nextFuel, km: r.km });
   };
 
   const locate = async () => {
@@ -205,6 +207,7 @@ export default function Registrar() {
       if (wasEdit) setEditingId(null);
       else resetForm(carId, fuel);
       void contentRef.current?.scrollToTop(300);
+      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
     } finally {
       saving.current = false;
       setBusy(false);
@@ -330,7 +333,7 @@ export default function Registrar() {
         </div>
       </section>
 
-      {result && <ResultCard r={result} />}
+      {result && <div ref={resultRef}><ResultCard r={result} /></div>}
     </Page>
   );
 }

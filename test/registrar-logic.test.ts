@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fill } from '../src/domain/types';
-import { kmFromOdo, resultSummary, stationChips, stationNames, validateDraft } from '../src/ui/pages/registrarLogic';
+import { kmAfterCarChange, kmFromOdo, resultSummary, stationChips, stationNames, validateDraft } from '../src/ui/pages/registrarLogic';
 
 let n = 0;
 const fill = (carId: string, date: string, extra: Partial<Fill> = {}): Fill => ({
@@ -128,5 +128,19 @@ describe('resultSummary', () => {
     if (r.kind !== 'cycle') return;
     expect(r.pure).toBe(false);
     expect(r.compare).toBeNull();
+  });
+});
+
+describe('kmAfterCarChange', () => {
+  const fmt = (n: number) => String(n);
+  it('leaves a manual km alone', () => {
+    expect(kmAfterCarChange(false, '300', 1000, 500, fmt)).toEqual({ km: '300', kmAuto: false });
+  });
+  it('recomputes an auto km from the new car', () => {
+    expect(kmAfterCarChange(true, '100', 1000, 700, fmt)).toEqual({ km: '300', kmAuto: true });
+  });
+  it('clears an auto km when the new car has no usable odometer', () => {
+    expect(kmAfterCarChange(true, '100', 1000, null, fmt)).toEqual({ km: '', kmAuto: false });
+    expect(kmAfterCarChange(true, '100', 1000, 1200, fmt)).toEqual({ km: '', kmAuto: false });
   });
 });

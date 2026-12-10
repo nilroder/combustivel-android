@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # Pre-publish check. Prints only OK or the name of the failed check. Never echoes secrets.
 set -u
+set -o pipefail
 cd "$(dirname "$0")/.." || exit 2
 fail() { echo "FAIL: $1"; exit 1; }
 
 # 1. forbidden tracked files
-if git ls-files | grep -E -q '\.(keystore|jks|apk|aab)$|keystore\.properties|local\.properties'; then
+FILES=$(git ls-files) || fail "git-ls-files"
+if printf '%s\n' "$FILES" | grep -E -q '\.(keystore|jks|apk|aab)$|keystore\.properties|local\.properties'; then
   fail "tracked-sensitive-files"
+fi
+HIST=$(git log --all --name-only --pretty=format:) || fail "git-log"
+if printf '%s\n' "$HIST" | grep -E -q '\.(keystore|jks|apk|aab)$|(^|/)keystore\.properties$|(^|/)local\.properties$'; then
+  fail "sensitive-files-in-history"
 fi
 
 LOG=$(mktemp); trap 'rm -f "$LOG"' EXIT
-git log --all -p > "$LOG" 2>/dev/null
+git log --all -p > "$LOG" 2>/dev/null || fail "git-log"
 # Pattern checks skip files that legitimately describe the patterns (plans/specs and this script).
 LOGP=$(mktemp); trap 'rm -f "$LOG" "$LOGP"' EXIT
-git log --all -p -- . ':(exclude)docs/superpowers' ':(exclude)scripts/check-secrets.sh' > "$LOGP" 2>/dev/null
+git log --all -p -- . ':(exclude)docs/superpowers' ':(exclude)scripts/check-secrets.sh' > "$LOGP" 2>/dev/null || fail "git-log"
 
 # 2. artifact link
 grep -F -q -i -- 'claude.ai/artifact' "$LOGP" && fail "artifact-link-in-history"
@@ -38,12 +44,14 @@ if [ -f .secrets-denylist ]; then
   done < .secrets-denylist
 fi
 
-# 4. real keystore password
+# 4. real keystore passwords (never echoed)
 if [ -f android/keystore.properties ]; then
-  pw=$(grep -E '^storePassword=' android/keystore.properties | head -1 | cut -d= -f2-)
-  if [ -n "$pw" ] && grep -F -q -- "$pw" "$LOG"; then
-    fail "keystore-password-in-history"
-  fi
-  pw=""
+  for key in storePassword keyPassword; do
+    pw=$(grep -E "^[[:space:]]*${key}[[:space:]]*=" android/keystore.properties | head -1 | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]+$//')
+    if [ -n "$pw" ] && grep -F -q -- "$pw" "$LOG"; then
+      fail "keystore-password-in-history"
+    fi
+    pw=""
+  done
 fi
 echo OK

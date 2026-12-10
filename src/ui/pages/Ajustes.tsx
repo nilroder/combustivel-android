@@ -112,7 +112,7 @@ function Carros() {
         isOpen={toDelete != null}
         header="Excluir carro"
         message={toDelete
-          ? 'Excluir ' + toDelete.name + ' e seus ' + count(toDelete.id) + ' abastecimentos? Isso não pode ser desfeito.'
+          ? 'Excluir ' + toDelete.name + ' e ' + plural(count(toDelete.id), 'abastecimento', 'abastecimentos') + '? Isso não pode ser desfeito.'
           : ''}
         buttons={[
           { text: 'Cancelar', role: 'cancel' },

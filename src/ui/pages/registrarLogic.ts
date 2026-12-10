@@ -30,6 +30,13 @@ export function kmFromOdo(odo: number | null, last: number | null): number | nul
   return odo - last;
 }
 
+/** km after the car changes: while auto-calculated from the odometer, recompute for the new car or clear it. */
+export function kmAfterCarChange(kmAuto: boolean, km: string, odo: number | null, newLast: number | null, fmt: (n: number) => string): { km: string; kmAuto: boolean } {
+  if (!kmAuto) return { km, kmAuto };
+  const k = kmFromOdo(odo, newLast);
+  return k != null ? { km: fmt(k), kmAuto: true } : { km: '', kmAuto: false };
+}
+
 /** Distinct station names (by norm), most recent first, spelled as in the latest fill. */
 export function stationNames(fills: Fill[]): string[] {
   const seen = new Map<string, string>();

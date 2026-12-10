@@ -53,7 +53,7 @@ A assinatura exige o seu próprio `android/keystore.properties` e o seu keystore
 
 ## Privacidade
 
-Nenhuma chamada de rede, nenhum analytics. Os dados existem apenas no aparelho.
+O app não faz chamadas de rede por conta própria e não tem analytics (só os links do Maps que você toca abrem o navegador ou o Maps). Os dados existem apenas no aparelho.
 
 ## Instalação e atualização
 

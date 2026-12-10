@@ -70,7 +70,9 @@ export function annualSvg(s: AnnualSummary, label: string, dark: boolean): strin
 export function svgToPngBase64(svg: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    const timer = setTimeout(() => reject(new Error('svg-timeout')), 10000);
     img.onload = () => {
+      clearTimeout(timer);
       try {
         const canvas = document.createElement('canvas');
         canvas.width = W;
@@ -86,7 +88,7 @@ export function svgToPngBase64(svg: string): Promise<string> {
         reject(e);
       }
     };
-    img.onerror = () => reject(new Error('svg-load'));
+    img.onerror = () => { clearTimeout(timer); reject(new Error('svg-load')); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }

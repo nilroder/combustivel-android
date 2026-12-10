@@ -46,7 +46,7 @@ O Android só instala APKs de fora da Play Store se você permitir, e a permiss�
 ## 4. Importar dados de um CSV
 
 1. Na versão antiga (ou em outro aparelho), vá em **Histórico > Exportar (CSV) > Copiar** ou salve o arquivo.
-2. No app, vá em **Ajustes** (ou no card **Seus dados**) e toque em **Importar**.
+2. No app, vá em **Ajustes > Backup** e toque em **Importar**.
 3. Cole o texto na caixa, ou toque em **Escolher arquivo .csv** se você tiver salvo um arquivo.
 4. Toque em **Importar** para confirmar.
 
@@ -60,7 +60,7 @@ Na primeira vez que tocar em **📍 Usar minha localização** (aba **Registrar*
 
 ## 6. Backup
 
-Faça backup de vez em quando: **Histórico > Exportar (CSV) > Salvar / compartilhar arquivo**, e guarde o arquivo no Drive ou mande para você mesmo. Para restaurar, use **Importar** como na seção 4.
+Faça backup de vez em quando: **Ajustes > Backup > Exportar (CSV)**, e guarde o arquivo no Drive ou mande para você mesmo. Para restaurar, use **Importar** como na seção 4.
 
 ## 7. Guarde a chave de assinatura
 
