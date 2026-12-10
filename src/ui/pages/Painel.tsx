@@ -117,7 +117,8 @@ function ForecastCard({ d, scope, today }: { d: AppData; scope: string; today: s
     <StatCard title="Previsão">
       <div className="kv"><span>Até o fim do mês</span><b>{brl(f.monthTotal)}</b></div>
       <div className="kv"><span>Até o fim do ano</span><b>{brl(f.yearTotal)}</b></div>
-      {f.nextFill && (
+      {/* In "Todos" the interval between fills would mix cars. */}
+      {scope !== 'all' && f.nextFill && (
         <p className="app-hint">
           {f.nextFill < today
             ? `Próximo abastecimento: provavelmente já devido (${dm(f.nextFill)})`

@@ -11,13 +11,24 @@ import { brl, inputNum, nf } from '../../format';
 
 const priceText = (n: number | undefined) => (n != null ? inputNum(Math.round(n * 100) / 100) : '');
 
+/** Why the comparison doesn't apply to this car, or null when it does. */
+function notApplicable(fuels: Fuel[]): string | null {
+  if (!fuels.includes('Álcool')) return 'Este carro não usa álcool.';
+  if (!fuels.includes('Gasolina') && !fuels.includes('Gasolina Aditivada')) return 'Este carro não usa gasolina.';
+  return null;
+}
+
 export default function FuelChoice() {
   const { state } = useApp();
+  const car = state.scope === 'all' ? undefined : state.data.cars.find((c) => c.id === state.scope);
+  const na = car ? notApplicable(car.fuels) : null;
   return (
     <Page title="Álcool ou gasolina?" picker back="/relatorios">
-      {state.scope === 'all'
+      {!car
         ? <Empty title="Escolha um carro">A conta usa o consumo real de um carro. Escolha o carro no topo da tela.</Empty>
-        : <Calc key={state.scope} carId={state.scope} />}
+        : na
+          ? <Empty title={na}>A comparação entre álcool e gasolina só vale para carros que aceitam os dois. Os combustíveis do carro ficam em Ajustes.</Empty>
+          : <Calc key={car.id} carId={car.id} />}
     </Page>
   );
 }
@@ -30,7 +41,8 @@ function Calc({ carId }: { carId: string }) {
   const cycles = scopeCycles(d, carId);
   // Which gasoline the car's real km/L comes from (prices don't matter for that).
   const probe = fuelChoice(cycles, 1, 1, null);
-  const gasFuel: Fuel = probe.ok ? probe.gasFuel : 'Gasolina';
+  const gasFuel: Fuel = probe.ok && probe.mode === 'real' ? probe.gasFuel
+    : car && !car.fuels.includes('Gasolina') ? 'Gasolina Aditivada' : 'Gasolina';
   const [alc, setAlc] = useState(() => priceText(lastPrices(fills)['Álcool']));
   const [gas, setGas] = useState(() => {
     const p = lastPrices(fills);
