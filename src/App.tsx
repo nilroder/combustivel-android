@@ -16,8 +16,10 @@ import './theme.css';
 import { AppProvider, useApp } from './state/AppContext';
 import { backAction } from './state/back';
 import { applyStatusBar, exitApp, onBack } from './platform/platform';
-import { LoadNotices, Page } from './ui/components/Page';
+import { Page } from './ui/components/Page';
 import Ajustes from './ui/pages/Ajustes';
+import Historico from './ui/pages/Historico';
+import Registrar from './ui/pages/Registrar';
 
 // Android back is handled only by BackButton below (Ionic's own handler would close overlays twice).
 setupIonicReact({ mode: 'md', hardwareBackButton: false });
@@ -32,10 +34,8 @@ const tabs = [
 const tabId = (path: string) => path.slice(1);
 
 // Placeholders until the real pages land; they already sit in the real shell.
-const Registrar = () => <Page title="Registrar"><LoadNotices /></Page>;
 const Painel = () => <Page title="Painel" picker />;
 const Relatorios = () => <Page title="Relatórios" picker />;
-const Historico = () => <Page title="Histórico" picker />;
 
 const OVERLAYS = 'ion-modal, ion-alert, ion-action-sheet, ion-popover, ion-picker';
 

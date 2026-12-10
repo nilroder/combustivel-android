@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { IonButton, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/react';
 import { useApp } from '../../state/AppContext';
 import { CarPicker } from './CarPicker';
 
 /** The real shell of every tab: header (with optional car picker) and content that waits for the data. */
-export function Page({ title, picker = false, children }: { title: string; picker?: boolean; children?: ReactNode }) {
+export function Page({ title, picker = false, contentRef, children }: {
+  title: string; picker?: boolean; contentRef?: Ref<HTMLIonContentElement>; children?: ReactNode;
+}) {
   const { state, retryLoad } = useApp();
   return (
     <IonPage>
@@ -18,7 +20,7 @@ export function Page({ title, picker = false, children }: { title: string; picke
           </IonToolbar>
         )}
       </IonHeader>
-      <IonContent className="ion-padding">
+      <IonContent className="ion-padding" ref={contentRef}>
         {state.status === 'loading' && (
           <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}>
             <IonSpinner name="crescent" aria-label="Carregando" />
