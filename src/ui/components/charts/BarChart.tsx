@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nice, onActivate, tickText } from './axis';
+import { nice, onActivate, tickLabels } from './axis';
 import { ChartTip } from './ChartTip';
 
 export interface Bar { label: string; value: number; text: string }
@@ -11,6 +11,7 @@ export function BarChart({ data, ariaLabel, color = 'var(--ion-color-primary)' }
   const cur = sel != null && sel < data.length ? sel : null;
   const W = 360, H = 200, l = 44, r = 8, t = 14, b = 26;
   const ticks = nice(0, Math.max(...data.map((a) => a.value), 0));
+  const labels = tickLabels(ticks);
   const hi = ticks[ticks.length - 1] || 1;
   const y = (v: number) => t + (H - t - b) * (1 - v / hi);
   const bw = (W - l - r) / data.length;
@@ -18,10 +19,10 @@ export function BarChart({ data, ariaLabel, color = 'var(--ion-color-primary)' }
     <div className="chart">
       <ChartTip text={cur != null ? data[cur].label + ': ' + data[cur].text : null} />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
-        {ticks.map((v) => (
+        {ticks.map((v, i) => (
           <g key={v}>
             <line x1={l} x2={W - r} y1={y(v)} y2={y(v)} stroke="var(--app-line)" />
-            <text x={l - 6} y={y(v) + 4} textAnchor="end">{tickText(v)}</text>
+            <text x={l - 6} y={y(v) + 4} textAnchor="end">{labels[i]}</text>
           </g>
         ))}
         {data.map((a, i) => {

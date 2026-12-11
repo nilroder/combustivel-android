@@ -1,6 +1,10 @@
 # Combustível — instalação e atualização
 
-Guia para instalar o `combustivel-2.0.0.apk` num celular Samsung, atualizar da versão 1.0.0 e trazer dados antigos.
+Guia para instalar o `combustivel-2.0.1.apk` num celular Samsung, atualizar da versão 1.0.0 e trazer dados antigos.
+
+## Novidades da 2.0.1
+
+- Gráficos com valores muito próximos (ex.: preço do litro quase igual) não repetem mais o mesmo número no eixo.
 
 ## Novidades da 2.0.0
 
@@ -12,7 +16,7 @@ Guia para instalar o `combustivel-2.0.0.apk` num celular Samsung, atualizar da v
 ## Atualizar da 1.0.0
 
 1. **Antes de tudo, exporte o CSV** na versão antiga: **Histórico > Exportar (CSV) > Salvar / compartilhar arquivo**. Guarde o arquivo no Drive.
-2. Instale o `combustivel-2.0.0.apk` **por cima** do app antigo (sem desinstalar). A assinatura é a mesma, então o Android atualiza e mantém os dados.
+2. Instale o `combustivel-2.0.1.apk` **por cima** do app antigo (sem desinstalar). A assinatura é a mesma, então o Android atualiza e mantém os dados.
 3. Ao abrir, os abastecimentos antigos aparecem no carro **Meu carro**. Para renomear, vá em **Ajustes**.
 4. Se algo não aparecer, importe o CSV do passo 1 (seção 4).
 
@@ -38,7 +42,7 @@ O Android só instala APKs de fora da Play Store se você permitir, e a permiss�
 
 ## 3. Instalar e abrir
 
-1. Toque no arquivo `combustivel-2.0.0.apk` e depois em **Instalar**.
+1. Toque no arquivo `combustivel-2.0.1.apk` e depois em **Instalar**.
 2. O Play Protect pode avisar sobre um "app desconhecido". Isso é normal, pois o app não vem da Play Store. Toque em **Instalar mesmo assim**. Se não aparecer, toque em **Mais detalhes** primeiro.
 3. Se a instalação for bloqueada, o **Bloqueador automático** (One UI 6 ou mais novo) pode estar ativo. Desligue-o temporariamente em **Configurações > Segurança e privacidade > Bloqueador automático** (o nome pode variar conforme a versão), instale e ligue de novo.
 4. Abra o **Combustível** pelo ícone na tela de apps.
@@ -103,7 +107,7 @@ O `.npmrc` do projeto já ativa `legacy-peer-deps` (necessário por causa do Vit
 Copie o resultado para o nome com a versão:
 
 ```bash
-cp android/app/build/outputs/apk/release/app-release.apk combustivel-2.0.0.apk
+cp android/app/build/outputs/apk/release/app-release.apk combustivel-2.0.1.apk
 ```
 
-Para uma versão nova, aumente `versionCode` e `versionName` em `android/app/build.gradle` (a 2.0.0 é `versionCode 2`) antes de gerar, e use o novo número no nome do arquivo. O APK é assinado automaticamente com a chave descrita em `android/keystore.properties`.
+Para uma versão nova, aumente `versionCode` e `versionName` em `android/app/build.gradle` (a 2.0.1 é `versionCode 3`) antes de gerar, e use o novo número no nome do arquivo. O APK é assinado automaticamente com a chave descrita em `android/keystore.properties`.

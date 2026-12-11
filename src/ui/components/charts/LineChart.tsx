@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nice, onActivate, tickText } from './axis';
+import { nice, onActivate, tickLabels } from './axis';
 import { ChartTip } from './ChartTip';
 
 export interface Point { x: number; y: number; color: string; series?: string; text: string }
@@ -17,6 +17,7 @@ export function LineChart({ data, ariaLabel, xLabels, refs = [], lines = false }
   const W = 360, H = 230, l = 40, r = 10, t = 12, b = 28;
   const ys = data.map((p) => p.y).concat(refs.map((v) => v.y));
   const ticks = nice(Math.min(...ys), Math.max(...ys));
+  const labels = tickLabels(ticks);
   const lo = ticks[0], hi = ticks[ticks.length - 1];
   const x0 = Math.min(...data.map((p) => p.x)), x1 = Math.max(...data.map((p) => p.x));
   const x = (v: number) => l + (x1 === x0 ? (W - l - r) / 2 : ((v - x0) * (W - l - r)) / (x1 - x0));
@@ -26,10 +27,10 @@ export function LineChart({ data, ariaLabel, xLabels, refs = [], lines = false }
     <div className="chart">
       <ChartTip text={cur != null ? data[cur].text : null} />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
-        {ticks.map((v) => (
+        {ticks.map((v, i) => (
           <g key={v}>
             <line x1={l} x2={W - r} y1={y(v)} y2={y(v)} stroke="var(--app-line)" />
-            <text x={l - 6} y={y(v) + 4} textAnchor="end">{tickText(v)}</text>
+            <text x={l - 6} y={y(v) + 4} textAnchor="end">{labels[i]}</text>
           </g>
         ))}
         {refs.map((v, i) => (
